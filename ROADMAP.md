@@ -1,63 +1,65 @@
 # ATL4SVULN — Roadmap
 
-Each item lists **benefit**, **impact** and **complexity** so the suite owner
-can prioritize. Complexity is relative to the current Bash + jq codebase.
+Cada item lista **benefício**, **impacto** e **complexidade** para o dono da
+suíte priorizar. A complexidade é relativa à base de código atual em Bash + jq.
+Itens marcados com ✅ já foram entregues na v1.1.0.
 
 ---
 
-## v1.1 — Performance & intel depth (near term)
+## v1.1 — Performance e profundidade de inteligência (curto prazo)
 
-| # | Item | Benefit | Impact | Complexity |
+| # | Item | Benefício | Impacto | Complexidade |
 |---|------|---------|--------|------------|
-| 1 | **Parallel engines** (`xargs -P` / bounded workers per engine) | Big wall-clock reduction on large surfaces | High | Medium |
-| 2 | **Single streaming jq per engine** (stop per-line `jq` spawns) | 5–20× faster parsing at scale | High | Low |
-| 3 | **EPSS + CVSS ingestion** alongside KEV | Prioritization reflects real-world exploit likelihood | High | Medium |
-| 4 | **OpenAPI-driven parameter extraction** (drive IDOR/mass-assignment/SSRF suggestions from swagger specs) | Much higher-quality test suggestions | High | Medium |
-| 5 | **Baseline / accept-risk file** (`.atl4s-baseline`) | Each run surfaces only *new* risk | High | Low |
-| 6 | **Dalfox integration** for reflected-XSS parameters (Suspected only) | Covers a gap vs. Nuclei | Medium | Low |
-| 7 | **Rate/scope governor** (`--max-rps`, `--scope-file`) shared with ATL4SAPP | Safer, policy-aligned scanning | Medium | Low |
+| 1 | **Engines paralelas** (`xargs -P` / workers limitados por engine) | Grande redução de tempo de parede em superfícies grandes | Alto | Média |
+| 2 | ✅ **jq único em streaming por engine** (fim dos spawns de `jq` por linha) | Parsing 5–20× mais rápido em escala | Alto | Baixa |
+| 3 | ✅ **Ingestão de EPSS** junto da KEV (CVSS ainda pendente) | Priorização reflete a probabilidade real de exploração | Alto | Média |
+| 4 | **Extração de parâmetros via OpenAPI** (gerar sugestões de IDOR/mass-assignment/SSRF a partir dos specs Swagger) | Sugestões de teste de qualidade muito maior | Alto | Média |
+| 5 | ✅ **Arquivo de baseline / accepted-risk** (`.atl4s-baseline`) | Cada run mostra apenas risco *novo* | Alto | Baixa |
+| 6 | **Integração com Dalfox** para parâmetros de XSS refletido (apenas Suspected) | Cobre uma lacuna em relação ao Nuclei | Médio | Baixa |
+| 7 | **Governador de taxa/escopo** (`--max-rps`, `--scope-file`) compartilhado com o ATL4SAPP | Varredura mais segura e alinhada a políticas | Médio | Baixa |
 
-**Theme:** make it fast and make the intel sharper, without changing the model.
+**Tema:** deixar rápido e afiar a inteligência, sem mudar o modelo.
 
 ---
 
-## v1.2 — Smarter correlation & safe verification
+## v1.2 — Correlação mais esperta e verificação segura
 
-| # | Item | Benefit | Impact | Complexity |
+| # | Item | Benefício | Impacto | Complexidade |
 |---|------|---------|--------|------------|
-| 1 | **Correlation rule DSL** (YAML rules loaded at runtime) | Analysts add rules without editing Bash | High | Medium |
-| 2 | **Opt-in active verification** (`--verify`, scope-gated): SSRF canary, open-redirect follow, JWT `alg=none` probe | Promotes a *subset* of Suspected → Confirmed with proof | High | High |
-| 3 | **Per-finding evidence manifest** (target-hash keyed) | Reliable evidence/screenshot linkage across CDNs | Medium | Medium |
-| 4 | **Interactive HTML report** (all findings, client-side filter/search, evidence preview) | Analyst triage in one file | High | Medium |
-| 5 | **GraphQL deep checks** (schema-aware field authz matrix) | Real GraphQL coverage, not just introspection flag | Medium | High |
-| 6 | **Secret validation** (verify leaked keys are live, safely) | Cuts secret FPs dramatically | High | Medium |
+| 1 | **DSL de regras de correlação** (regras YAML carregadas em runtime) | Analistas adicionam regras sem editar Bash | Alto | Média |
+| 2 | **Verificação ativa opt-in** (`--verify`, com gate de escopo): canário SSRF, follow de open-redirect, sonda de JWT `alg=none` | Promove um *subconjunto* de Suspected → Confirmed com prova | Alto | Alta |
+| 3 | **Manifesto de evidência por achado** (chaveado por hash do alvo) | Vínculo confiável de evidência/screenshot entre CDNs | Médio | Média |
+| 4 | ✅ **Relatório HTML interativo** (todos os achados, filtro/busca no cliente) | Triagem do analista em um único arquivo | Alto | Média |
+| 5 | **Checagens profundas de GraphQL** (matriz de autorização de campos ciente do schema) | Cobertura real de GraphQL, não só a flag de introspection | Médio | Alta |
+| 6 | **Validação de segredos** (verificar, com segurança, se chaves vazadas estão ativas) | Reduz drasticamente os FPs de segredos | Alto | Média |
 
-**Theme:** move the Suspected/Confirmed boundary with *evidence*, carefully.
+**Tema:** mover a fronteira Suspected/Confirmed com *evidência*, com cuidado.
 
 ---
 
-## v2.0 — Platform & scale
+## v2.0 — Plataforma e escala
 
-| # | Item | Benefit | Impact | Complexity |
+| # | Item | Benefício | Impacto | Complexidade |
 |---|------|---------|--------|------------|
-| 1 | **SQLite index** built from the JSONL (cross-project queries, trends) | "Every KEV finding across all engagements" in one query | High | Medium |
-| 2 | **Continuous mode** (`--continuous`, diff-driven alerts) aligned with ATL4SAPP | Monitoring posture, not one-shot | High | Medium |
-| 3 | **Notifier hooks** (Slack/Jira/webhook) on new Confirmed/KEV | Closes the loop to humans/ticketing | Medium | Low |
-| 4 | **ATL4SREPORT hand-off contract** (stable schema + exec summary generator) | Clean suite-level reporting | High | Medium |
-| 5 | **Plugin API for engines** (drop-in `lib/engines/*.sh` with a manifest) | Community/third-party engines without core changes | Medium | Medium |
-| 6 | **Optional Go/Python core** for the hot path (parsing/correlation) while keeping the Bash UX | Performance ceiling lifted | High | High |
-| 7 | **Risk scoring v2** (asset criticality × exploitability × exposure) | Business-aligned prioritization | High | High |
+| 1 | **Índice SQLite** construído a partir do JSONL (consultas entre projetos, tendências) | "Todo achado KEV em todos os engagements" em uma consulta | Alto | Média |
+| 2 | **Modo contínuo** (`--continuous`, alertas guiados por diff) alinhado ao ATL4SAPP | Postura de monitoramento, não disparo único | Alto | Média |
+| 3 | **Hooks de notificação** (Slack/Jira/webhook) em novo Confirmed/KEV | Fecha o ciclo com humanos/ticketing | Médio | Baixa |
+| 4 | **Contrato de hand-off do ATL4SREPORT** (schema estável + gerador de resumo executivo) | Relatório limpo em nível de suíte | Alto | Média |
+| 5 | **API de plugin para engines** (`lib/engines/*.sh` plug-and-play com manifesto) | Engines de terceiros/comunidade sem mexer no core | Médio | Média |
+| 6 | **Core opcional em Go/Python** para o caminho quente (parsing/correlação) mantendo a UX em Bash | Teto de performance removido | Alto | Alta |
+| 7 | **Scoring de risco v2** (criticidade do ativo × explorabilidade × exposição) | Priorização alinhada ao negócio | Alto | Alta |
 
-**Theme:** from a per-engagement tool to a suite-wide risk platform.
+**Tema:** de ferramenta por engagement a plataforma de risco de toda a suíte.
 
 ---
 
-## Guiding principles (all versions)
+## Princípios norteadores (todas as versões)
 
-1. **Fewer, better findings.** Every feature must reduce noise or raise signal.
-2. **Never auto-promote without evidence.** The Confirmed/Suspected line is
-   sacred; verification must be explicit and scope-gated.
-3. **Data contract over code coupling.** Modules integrate through
-   `atl4s.project` + JSONL, not shared libraries.
-4. **Safe by construction.** New engines inherit argv-only execution, path
-   guards and redacted logging.
+1. **Menos achados, porém melhores.** Toda feature precisa reduzir ruído ou
+   aumentar sinal.
+2. **Nunca promover automaticamente sem evidência.** A linha Confirmed/Suspected
+   é sagrada; a verificação precisa ser explícita e com gate de escopo.
+3. **Contrato de dados acima de acoplamento de código.** Os módulos se integram
+   por `atl4s.project` + JSONL, não por bibliotecas compartilhadas.
+4. **Seguro por construção.** Novas engines herdam execução só por argv, guardas
+   de caminho e logging redatado.

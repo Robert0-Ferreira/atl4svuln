@@ -51,47 +51,47 @@ usage() {
   cat <<EOF
 ${C_BOLD}ATL4SVULN v$ATL_VERSION${C_RESET} — Atlas Security Suite · Vulnerability Intelligence
 
-${C_BOLD}USAGE${C_RESET}
-  atl4svuln [NAME] [options]
+${C_BOLD}USO${C_RESET}
+  atl4svuln [NOME] [opções]
 
-${C_BOLD}WORKSPACE${C_RESET} (agnostic — no fixed paths)
-  --project DIR        use DIR as the project directory
-  --workspace DIR      workspace root (project = DIR/NAME)
-  --name NAME          project name (default: current dir name)
-  \$ATL4S_WORKSPACE     env workspace root (same contract as ATL4SDNS/APP)
+${C_BOLD}WORKSPACE${C_RESET} (agnóstico — sem caminhos fixos)
+  --project DIR        usa DIR como diretório do projeto
+  --workspace DIR      raiz do workspace (projeto = DIR/NOME)
+  --name NOME          nome do projeto (padrão: nome do diretório atual)
+  \$ATL4S_WORKSPACE     raiz do workspace via ambiente (mesmo contrato do ATL4SDNS/APP)
 
-${C_BOLD}INPUTS${C_RESET}
-  --input-dir DIR      extra dir to read ATL4SDNS/ATL4SAPP artifacts from
-  -u, --url URL        scan a single target (seeds the surface)
-  -t, --targets FILE   scan targets from FILE (one per line)
-  --only-input         ignore upstream artifacts; use -u/-t seed only
+${C_BOLD}ENTRADAS${C_RESET}
+  --input-dir DIR      diretório extra para ler artefatos do ATL4SDNS/ATL4SAPP
+  -u, --url URL        escaneia um alvo único (semeia a superfície)
+  -t, --targets ARQ    escaneia alvos de um ARQUIVO (um por linha)
+  --only-input         ignora artefatos upstream; usa só a semente -u/-t
 
-${C_BOLD}SCAN${C_RESET}
-  -p, --profile P      light | normal | aggressive | deep   (default: normal)
-  --passive            no active HTTP/GraphQL probes (nuclei still runs)
-  --preserve           forensic: keep staging + raw artifacts
-  --baseline FILE      suppress accepted-risk findings (dedup_keys in FILE)
-  --save-baseline      write current keys to <project>/.atl4s-baseline
+${C_BOLD}VARREDURA${C_RESET}
+  -p, --profile P      light | normal | aggressive | deep   (padrão: normal)
+  --passive            sem sondagem ativa de HTTP/GraphQL (o nuclei ainda roda)
+  --preserve           forense: mantém staging + artefatos brutos
+  --baseline ARQ       suprime achados de risco aceito (dedup_keys no ARQUIVO)
+  --save-baseline      grava as chaves atuais em <projeto>/.atl4s-baseline
 
-${C_BOLD}OUTPUT${C_RESET}
-  --json               export export/findings.json
-  --csv                export export/findings.csv
-  --html               (re)build summary.html dashboard
+${C_BOLD}SAÍDA${C_RESET}
+  --json               exporta export/findings.json
+  --csv                exporta export/findings.csv
+  --html               (re)constrói o dashboard summary.html + findings.html
 
-${C_BOLD}MAINTENANCE${C_RESET}
-  --check              check dependencies
-  --install-deps       best-effort install of supported tools
-  --update             refresh threat-intel (CISA KEV) + nuclei templates
-  --self-update        pull the framework from GitHub and reinstall (/opt)
-  dashboard            rebuild the consolidated dashboard only
-  -v, --verbose        verbose logging
-  -q, --quiet          quiet (errors only)
-  --no-anim            skip the intro animation
-  -V, --version        print version
-  -h, --help           this help
+${C_BOLD}MANUTENÇÃO${C_RESET}
+  --check              verifica as dependências
+  --install-deps       instalação best-effort das ferramentas suportadas
+  --update             atualiza threat-intel (CISA KEV + EPSS) + templates do nuclei
+  --self-update        puxa o framework do GitHub e reinstala (/opt)
+  dashboard            reconstrói apenas o dashboard consolidado
+  -v, --verbose        log detalhado
+  -q, --quiet          silencioso (só erros)
+  --no-anim            pula a animação de abertura
+  -V, --version        mostra a versão
+  -h, --help           esta ajuda
 
-${C_DIM}CONFIRMED = objective evidence · SUSPECTED = hypothesis to verify.
-IDOR/SSRF/Open Redirect/Auth-bypass/Business-logic are never auto-promoted.${C_RESET}
+${C_DIM}CONFIRMED = evidência objetiva · SUSPECTED = hipótese a verificar.
+IDOR/SSRF/Open Redirect/bypass de autenticação/lógica de negócio nunca são promovidos automaticamente.${C_RESET}
 EOF
 }
 

@@ -1,17 +1,17 @@
 # Changelog — ATL4SVULN
 
-All notable changes to this module are documented here.
-Format based on *Keep a Changelog*; the suite uses semantic-ish versioning
-aligned with ATL4SDNS and ATL4SAPP.
+Todas as mudanças relevantes deste módulo são documentadas aqui.
+Formato baseado no *Keep a Changelog*; a suíte usa versionamento semântico
+alinhado ao ATL4SDNS e ao ATL4SAPP.
 
 ## [1.1.0] — 2026-12-05
 
 Triagem, priorização e performance.
 
-### Added
+### Adicionado
 - **Baseline / accepted-risk**: `--baseline FILE` suprime findings já triados
   (por `dedup_key`); `--save-baseline` grava as chaves atuais em
-  `<project>/.atl4s-baseline`. Cada run passa a destacar apenas risco **novo**.
+  `<projeto>/.atl4s-baseline`. Cada run passa a destacar apenas risco **novo**.
   Suprimidos vão para `suppressed.jsonl` e saem das contagens do dashboard.
 - **Relatório HTML interativo** (`findings.html`): tabela filtrável e ordenável
   (prioridade, severidade, confiança, KEV, categoria, app) com busca — gerado
@@ -19,7 +19,7 @@ Triagem, priorização e performance.
 - **EPSS** (FIRST.org): baixado no `--update` (cache `intel/epss.csv`) e somado
   ao score de `priority`; offline-safe (ignora se não houver cache).
 
-### Changed
+### Alterado
 - **Parser do Nuclei** reescrito para uma única extração `jq` por match
   (antes ~8 chamadas/linha) — bem mais rápido em superfícies grandes.
 - `priority` agora inclui o componente EPSS (severidade + confiança + KEV +
@@ -27,49 +27,53 @@ Triagem, priorização e performance.
 
 ## [1.0.0] — 2026-12-02
 
-First release of the third Atlas Security Suite module.
+Primeira versão do terceiro módulo da Atlas Security Suite.
 
-### Added
-- **Suite banner**: globe + ATL4S wordmark (ANSI Shadow) + shield node line +
-  module tag (**A T L 4 S V U L N · Vulnerability Intelligence**), in the module
-  color red (`ATL4S_COLOR` default 196). Reveals top-down, then stays static.
-- **`--self-update`**: pulls the framework from GitHub
-  (`ATL4SVULN_REPO`) and reinstalls to `/opt`, aligned with the rest of the suite.
-- **Workspace-agnostic** project model (`--project` / `--workspace` /
-  `$ATL4S_WORKSPACE` / `atl4s.project`), matching ATL4SDNS v1.1 and
-  ATL4SAPP v1.1. No fixed paths.
-- **Surface intake** of ATL4SDNS/ATL4SAPP artifacts: `alive`, `urls`, `paths`,
-  `params`, `api`, `graphql`, `swagger`, `js`, `files`, `technologies`,
-  `discovered-subs`, `all-assets`, `all-urls`, `all-api`, `all-files`.
-- **Nuclei core engine** with category scoping and **technology-aware** tag
-  selection driven by `technologies.txt`.
-- Discovery engines: **secrets** (gitleaks / trufflehog / SecretFinder),
-  **API security** (Swagger/OpenAPI exposure, admin/debug APIs), **GraphQL**
-  (introspection / GraphiQL / batching), **cloud** (S3 / Azure / GCS public
-  buckets), **screenshots** (GoWitness).
-- **Two-axis finding model**: severity × confidence.
-- **Deduplication** into a single consolidated finding per issue (tools,
-  evidence, references, CVEs merged).
-- **Classification safety net**: IDOR / SSRF / Open Redirect / Auth-bypass /
-  Business-logic / Mass-assignment / Session issues are never auto-promoted to
-  *Confirmed* without objective evidence.
-- **Correlation engine** (e.g. Swagger + Spring Boot + Actuator → Confirmed/
+### Adicionado
+- **Banner da suíte**: planeta + wordmark ATL4S (ANSI Shadow) + linha de nós do
+  escudo + tag do módulo (**A T L 4 S V U L N · Vulnerability Intelligence**),
+  na cor vermelha do módulo (`ATL4S_COLOR` padrão 196). Revela de cima para
+  baixo e depois fica estático.
+- **`--self-update`**: puxa o framework do GitHub (`ATL4SVULN_REPO`) e reinstala
+  em `/opt`, alinhado ao resto da suíte.
+- **Modelo de projeto workspace-agnóstico** (`--project` / `--workspace` /
+  `$ATL4S_WORKSPACE` / `atl4s.project`), igual ao ATL4SDNS e ao ATL4SAPP. Sem
+  caminhos fixos.
+- **Intake da superfície** dos artefatos do ATL4SDNS/ATL4SAPP: `alive`, `urls`,
+  `paths`, `params`, `api`, `graphql`, `swagger`, `js`, `files`,
+  `technologies`, `discovered-subs`, `all-assets`, `all-urls`, `all-api`,
+  `all-files`.
+- **Engine principal Nuclei** com escopo por categoria e seleção de tags
+  **orientada por tecnologia**, guiada pelo `technologies.txt`.
+- Engines de descoberta: **segredos** (gitleaks / trufflehog / SecretFinder),
+  **segurança de API** (exposição de Swagger/OpenAPI, APIs admin/debug),
+  **GraphQL** (introspection / GraphiQL / batching), **cloud** (buckets públicos
+  S3 / Azure / GCS), **screenshots** (GoWitness).
+- **Modelo de achados de dois eixos**: severidade × confiança.
+- **Deduplicação** em um único achado consolidado por problema (ferramentas,
+  evidências, referências e CVEs mesclados).
+- **Rede de segurança na classificação**: IDOR / SSRF / Open Redirect / bypass
+  de autenticação / lógica de negócio / mass-assignment / sessão nunca são
+  promovidos a *Confirmed* sem evidência objetiva.
+- **Motor de correlação** (ex.: Swagger + Spring Boot + Actuator → Confirmed/
   High; GraphQL + Introspection → Confirmed; JWT + Admin API → Suspected).
-- **Threat intelligence**: CISA KEV correlation + priority scoring.
-- **Test suggestions** layer with scenario detection (IDOR, JWT abuse, SSRF,
-  open redirect, session hijacking, upload abuse, GraphQL/Swagger abuse, …).
-- **Per-application isolation** of findings/evidence/screenshots/suggestions.
-- **Run history** with `latest/` symlink and `new-findings.jsonl` deltas.
-- **Dashboards**: per-app and consolidated `summary.json` + `summary.html`.
-- **Exports**: `--json`, `--csv`, `--html`.
-- **Maintenance**: `--check`, `--install-deps`, `--update`, `dashboard`.
-- **Branding**: shared Atlas planet; static after the intro animation.
-- Hardening: no `eval`, argv-only tool invocation, path-traversal guards,
-  atomic writes, redacted secret logging.
+- **Inteligência de ameaças**: correlação com a CISA KEV + score de prioridade.
+- Camada de **sugestões de teste** com detecção de cenários (IDOR, abuso de JWT,
+  SSRF, open redirect, sequestro de sessão, abuso de upload, abuso de
+  GraphQL/Swagger, …).
+- **Isolamento por aplicação** de achados/evidências/screenshots/sugestões.
+- **Histórico de runs** com symlink `latest/` e deltas em `new-findings.jsonl`.
+- **Dashboards**: por app e consolidado `summary.json` + `summary.html`.
+- **Exportações**: `--json`, `--csv`, `--html`.
+- **Manutenção**: `--check`, `--install-deps`, `--update`, `dashboard`.
+- **Identidade visual**: planeta Atlas compartilhado; estático após a animação
+  de abertura.
+- Endurecimento: sem `eval`, chamada de ferramentas apenas via argv, guardas
+  anti path-traversal, escritas atômicas e log de segredos redatado.
 
-### Known limitations
-- Active exploitation is intentionally out of scope (hence the
-  Confirmed/Suspected split). Dalfox integration and active verification are
-  planned (see `ROADMAP.md`).
-- NVD/MITRE enrichment is currently link-level; full CVSS/EPSS ingestion is on
-  the v1.1 roadmap.
+### Limitações conhecidas
+- A exploração ativa está intencionalmente fora de escopo (daí a separação
+  Confirmed/Suspected). Integração com Dalfox e verificação ativa estão
+  planejadas (veja `ROADMAP.md`).
+- O enriquecimento NVD/MITRE é, por ora, em nível de link; a ingestão completa
+  de CVSS está no roadmap (o EPSS já foi incorporado na v1.1.0).

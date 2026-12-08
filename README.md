@@ -1,164 +1,180 @@
 # ATL4SVULN
 
-**Atlas Security Suite — Module 3**
-*Intelligent vulnerability discovery, correlation & prioritization.*
+**Atlas Security Suite — Módulo 3**
+*Descoberta, correlação e priorização inteligente de vulnerabilidades.*
 
-ATL4SVULN is **not** a Nuclei wrapper. It is an intelligence layer that
-consumes the attack surface mapped by the rest of the suite and answers one
-question:
+O ATL4SVULN **não** é um wrapper do Nuclei. É uma camada de inteligência que
+consome a superfície de ataque mapeada pelo resto da suíte e responde a uma
+única pergunta:
 
-> **Within the entire discovered surface, which risks actually deserve attention?**
+> **Dentro de toda a superfície descoberta, quais riscos realmente merecem atenção?**
 
-It favours **fewer, better findings** over noise, and it draws a hard line
-between what is **CONFIRMED** (objective evidence) and what is **SUSPECTED**
-(a hypothesis worth testing).
+Ele prioriza **menos achados, porém melhores** em vez de ruído, e traça uma
+linha rígida entre o que é **CONFIRMED** (evidência objetiva) e o que é
+**SUSPECTED** (uma hipótese que vale testar).
 
 ```
 ATL4SDNS  ──►  ATL4SAPP  ──►  ATL4SVULN  ──►  (ATL4SREPORT)
- hosts/DNS     urls/apis/js    findings &        reporting
-               technologies    intelligence
+ hosts/DNS     urls/apis/js    achados &         relatórios
+               tecnologias     inteligência
 ```
 
-> ⚠️ **Authorized use only.** ATL4SVULN orchestrates open-source security
-> tooling for assessments you are permitted to run. Scan only assets you own
-> or have explicit written permission to test.
+> ⚠️ **Uso somente autorizado.** O ATL4SVULN orquestra ferramentas de segurança
+> open-source para avaliações que você tem permissão de executar. Escaneie
+> apenas ativos próprios ou com autorização escrita explícita.
 
 ---
 
-## Highlights
+## Destaques
 
-- **Consumes the suite's artifacts** — `alive.txt`, `urls.txt`, `api.txt`,
-  `swagger.txt`, `graphql.txt`, `technologies.txt`, `all-*.txt`, … — with no
-  fixed paths.
-- **Technology-aware scanning** — detected stacks (Grafana, Spring Boot,
-  Keycloak, Jenkins, WordPress, …) drive focused Nuclei tag sets instead of
-  the whole template tree.
-- **Two independent axes** on every finding: **severity**
-  (critical/high/medium/low/info) × **confidence** (confirmed/suspected).
-- **Deduplication** — the same issue seen by Nuclei + httpx + SecretFinder
-  becomes **one** consolidated finding listing every tool, merged evidence,
-  references and CVEs.
-- **Correlation engine** — cross-signal rules (e.g. *Swagger + Spring Boot +
-  Actuator → Confirmed/High*).
-- **Threat intelligence** — CVEs are correlated against **CISA KEV**; findings
-  get a **priority score** so you triage what matters now.
-- **Test suggestions** — a layer *above* findings that proposes concrete
-  manual tests (IDOR, JWT abuse, SSRF, open redirect, session, upload,
-  GraphQL/Swagger abuse, …).
-- **No auto-promotion** of IDOR / SSRF / Open Redirect / Auth-bypass /
-  Business-logic to *Confirmed* without objective evidence.
-- **Per-application isolation** — findings, evidence, screenshots and
-  suggestions never mix between apps.
-- **Dashboards & exports** — `summary.json` + `summary.html`, plus
-  `--json` / `--csv` / `--html`.
+- **Consome os artefatos da suíte** — `alive.txt`, `urls.txt`, `api.txt`,
+  `swagger.txt`, `graphql.txt`, `technologies.txt`, `all-*.txt`, … — sem
+  caminhos fixos.
+- **Varredura orientada por tecnologia** — stacks detectados (Grafana, Spring
+  Boot, Keycloak, Jenkins, WordPress, …) direcionam conjuntos de tags focados
+  do Nuclei em vez de toda a árvore de templates.
+- **Dois eixos independentes** em cada achado: **severidade**
+  (critical/high/medium/low/info) × **confiança** (confirmed/suspected).
+- **Deduplicação** — o mesmo problema visto por Nuclei + httpx + SecretFinder
+  vira **um** achado consolidado, listando todas as ferramentas, evidências,
+  referências e CVEs mesclados.
+- **Motor de correlação** — regras de cruzamento de sinais (ex.: *Swagger +
+  Spring Boot + Actuator → Confirmed/High*).
+- **Inteligência de ameaças** — os CVEs são cruzados com a **CISA KEV** e com o
+  **EPSS** (probabilidade de exploração); cada achado recebe um **score de
+  prioridade** para você triar o que importa agora.
+- **Baseline / accepted-risk** — registra o que já foi triado e, nos próximos
+  runs, destaca apenas o **risco novo**.
+- **Sugestões de teste** — uma camada *acima* dos achados que propõe testes
+  manuais concretos (IDOR, abuso de JWT, SSRF, open redirect, sessão, upload,
+  abuso de GraphQL/Swagger, …).
+- **Sem promoção automática** de IDOR / SSRF / Open Redirect / bypass de
+  autenticação / lógica de negócio para *Confirmed* sem evidência objetiva.
+- **Isolamento por aplicação** — achados, evidências, screenshots e sugestões
+  nunca se misturam entre apps.
+- **Dashboards e exportações** — `summary.json` + `summary.html`, relatório
+  interativo `findings.html` (busca, filtros e ordenação) e `--json` /
+  `--csv` / `--html`.
 
 ---
 
-## Install
+## Instalação
 
 ```bash
 sudo ./install.sh                 # -> /opt/atl4svuln + /usr/local/bin/atl4svuln
-sudo ./install.sh --with-deps     # also attempt tool installation
-atl4svuln --check                 # verify tooling
-atl4svuln --install-deps          # best-effort install (needs Go for PD tools)
+sudo ./install.sh --with-deps     # também tenta instalar as ferramentas
+atl4svuln --check                 # verifica o ambiente
+atl4svuln --install-deps          # instalação best-effort (precisa de Go p/ as ferramentas PD)
 ```
 
-Uninstall:
+Atualização:
 
 ```bash
-sudo ./uninstall.sh               # remove program + symlink
-sudo ./uninstall.sh --purge       # also remove ~/.atl4svuln (logs/intel)
+atl4svuln --update                # atualiza CISA KEV + EPSS + templates do Nuclei
+sudo atl4svuln --self-update      # puxa o framework do GitHub e reinstala em /opt
 ```
 
-### Dependencies
+Desinstalação:
 
-| Tool | Role | Install hint |
+```bash
+sudo ./uninstall.sh               # remove o programa + symlink
+sudo ./uninstall.sh --purge       # também remove ~/.atl4svuln (logs/intel)
+```
+
+### Dependências
+
+| Ferramenta | Papel | Dica de instalação |
 |------|------|--------------|
-| `jq` | **required** | `apt/brew install jq` |
-| `curl` | **required** | `apt/brew install curl` |
-| `nuclei` | core engine | `go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest` |
-| `httpx` | probing | `go install github.com/projectdiscovery/httpx/cmd/httpx@latest` |
+| `jq` | **obrigatória** | `apt/brew install jq` |
+| `curl` | **obrigatória** | `apt/brew install curl` |
+| `nuclei` | engine principal | `go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest` |
+| `httpx` | sondagem | `go install github.com/projectdiscovery/httpx/cmd/httpx@latest` |
 | `gowitness` | screenshots | `go install github.com/sensepost/gowitness@latest` |
-| `gitleaks` | secrets | `go install github.com/gitleaks/gitleaks/v8@latest` |
-| `trufflehog` | secrets | `trufflesecurity/trufflehog` |
-| `dalfox` | XSS (roadmap) | `go install github.com/hahwul/dalfox/v2@latest` |
+| `gitleaks` | segredos | `go install github.com/gitleaks/gitleaks/v8@latest` |
+| `trufflehog` | segredos | `trufflesecurity/trufflehog` |
+| `dalfox` | XSS | `go install github.com/hahwul/dalfox/v2@latest` |
 
-Missing optional tools are skipped gracefully — ATL4SVULN still runs.
+Ferramentas opcionais ausentes são ignoradas com elegância — o ATL4SVULN roda mesmo assim.
 
 ---
 
-## Workspace (agnostic — identical to ATL4SDNS/ATL4SAPP v1.1)
+## Workspace (agnóstico — idêntico ao ATL4SDNS/ATL4SAPP)
 
-Resolution order:
+Ordem de resolução:
 
 1. `--project DIR`
-2. `--workspace DIR` → project = `DIR/<name>`
-3. `$ATL4S_WORKSPACE` → project = `$ATL4S_WORKSPACE/<name>`
-4. `./atl4s.project` present → current dir is the project
-5. fallback → `./atl4s-workspace/<name>`
+2. `--workspace DIR` → projeto = `DIR/<nome>`
+3. `$ATL4S_WORKSPACE` → projeto = `$ATL4S_WORKSPACE/<nome>`
+4. `./atl4s.project` presente → o diretório atual é o projeto
+5. fallback → `./atl4s-workspace/<nome>`
 
-A project is marked by an `atl4s.project` descriptor. ATL4SDNS and ATL4SAPP
-write their artifacts into the same project; ATL4SVULN reads them from there
-(add more with `--input-dir`).
+Um projeto é marcado pelo descritor `atl4s.project`. O ATL4SDNS e o ATL4SAPP
+gravam seus artefatos no mesmo projeto; o ATL4SVULN lê de lá (adicione mais com
+`--input-dir`).
 
 ---
 
-## Usage
+## Uso
 
 ```bash
-# Scan the surface already mapped into the current project
+# Escaneia a superfície já mapeada no projeto atual
 atl4svuln --project ./engagements/acme --profile normal --html
 
-# Deep scan + exports
+# Varredura profunda + exportações
 atl4svuln --project ./engagements/acme -p deep --json --csv --html
 
-# Scan an explicit single target (seeds the surface)
+# Escaneia um alvo único explícito (semeia a superfície)
 atl4svuln -u https://portal.example.com --only-input --passive
 
-# Maintenance
+# Triagem accepted-risk
+atl4svuln --project ./engagements/acme --save-baseline
+atl4svuln --project ./engagements/acme --baseline ./engagements/acme/.atl4s-baseline --html
+
+# Manutenção
 atl4svuln --check
-atl4svuln --update          # refresh CISA KEV + nuclei templates
-atl4svuln dashboard         # rebuild the consolidated dashboard only
+atl4svuln --update          # atualiza CISA KEV + EPSS + templates do Nuclei
+atl4svuln dashboard         # reconstrói apenas o dashboard consolidado
 ```
 
-### Profiles
+### Perfis
 
-| Profile | Nuclei scope | Tuning | Use |
+| Perfil | Escopo do Nuclei | Ajuste | Uso |
 |---------|--------------|--------|-----|
-| `light` | exposure, misconfig | gentle | quick sweep / fragile targets |
-| `normal` | + cve, tech, default-login | balanced | default |
-| `aggressive` | + takeover, config | fast | time-boxed assessment |
-| `deep` | full template set | fast + screenshots-all | thorough review |
+| `light` | exposure, misconfig | leve | varredura rápida / alvos frágeis |
+| `normal` | + cve, tech, default-login | equilibrado | padrão |
+| `aggressive` | + takeover, config | rápido | avaliação com tempo limitado |
+| `deep` | conjunto completo de templates | rápido + screenshots-all | revisão minuciosa |
 
-`--passive` disables active HTTP/GraphQL probing (Nuclei still runs).
-`--preserve` keeps the staging/raw artifacts for forensics.
+`--passive` desativa a sondagem ativa de HTTP/GraphQL (o Nuclei ainda roda).
+`--preserve` mantém os artefatos de staging/raw para fins forenses.
 
 ---
 
-## Output layout
+## Estrutura de saída
 
 ```
-<project>/atl4svuln/
+<projeto>/atl4svuln/
 ├── apps/
 │   └── portal.example.com/
 │       ├── runs/<timestamp>/
 │       │   ├── findings/
 │       │   │   ├── confirmed/{critical,high,medium,low,info}/<id>.json
 │       │   │   └── suspected/{critical,high,medium,low,info}/<id>.json
-│       │   ├── test-suggestions/   (suggestions.jsonl + *.md per scenario)
+│       │   ├── test-suggestions/   (suggestions.jsonl + *.md por cenário)
 │       │   ├── evidence/
 │       │   ├── screenshots/
 │       │   ├── findings.jsonl
-│       │   ├── new-findings.jsonl  (delta vs previous run)
+│       │   ├── new-findings.jsonl  (delta vs. run anterior)
 │       │   └── summary.json
 │       └── latest -> runs/<timestamp>
-├── intel/                  (CISA KEV cache, etc.)
+├── intel/                  (cache da CISA KEV + EPSS, etc.)
 ├── export/                 (findings.json / findings.csv)
-├── summary.json            (consolidated project view)
-└── summary.html            (dashboard)
+├── summary.json            (visão consolidada do projeto)
+├── summary.html            (dashboard)
+└── findings.html           (relatório interativo)
 ```
 
-### The finding model
+### O modelo de achados
 
 ```json
 {
@@ -168,24 +184,25 @@ atl4svuln dashboard         # rebuild the consolidated dashboard only
   "target": "https://…/actuator/heapdump",
   "tools": ["nuclei","httpx"],
   "evidence": ["evidence/…"], "cve": ["CVE-2021-21234"],
-  "kev": true, "priority": 95,
+  "kev": true, "epss": 0.974, "priority": 100,
   "references": ["https://nvd.nist.gov/vuln/detail/CVE-2021-21234"],
   "tags": ["cve","springboot"], "detections": 2
 }
 ```
 
-**CONFIRMED** = backed by objective evidence (Swagger served, bucket listable,
-introspection returned a schema, secret visible, heapdump reachable).
-**SUSPECTED** = strong indicators without proof of exploitation (possible IDOR,
-SSRF, JWT abuse, …). These are **never** auto-promoted.
+**CONFIRMED** = sustentado por evidência objetiva (Swagger servido, bucket
+listável, introspection retornou schema, segredo visível, heapdump acessível).
+**SUSPECTED** = indicadores fortes sem prova de exploração (possível IDOR,
+SSRF, abuso de JWT, …). Esses **nunca** são promovidos automaticamente.
 
 ---
 
-## Security of the tool itself
+## Segurança da própria ferramenta
 
-No `eval`, no `source` of untrusted input, no shell-string command building
-(every external tool is invoked via an explicit `argv` array), path-traversal
-guards on all workspace writes, atomic writes, and redacted secret logging.
+Sem `eval`, sem `source` de entrada não confiável, sem construção de comando por
+string de shell (toda ferramenta externa é chamada via um array `argv`
+explícito), guardas anti path-traversal em todas as escritas no workspace,
+escritas atômicas e log de segredos redatado.
 
-See `ARCHITECTURE.md` for the critical design analysis and `ROADMAP.md` for the
-v1.1 / v1.2 / v2.0 plan.
+Veja `ARQUITETURA.md` para a análise crítica de design e `ROADMAP.md` para o
+plano v1.1 / v1.2 / v2.0.

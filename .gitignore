@@ -1,0 +1,9 @@
+# Runtime state / outputs (never commit engagement data)
+*.log
+.staging/
+apps/
+export/
+summary.json
+summary.html
+intel/kev.json
+intel/kev.updated
